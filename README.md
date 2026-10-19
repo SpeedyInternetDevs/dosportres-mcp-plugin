@@ -23,6 +23,16 @@ reemplace `<dominio>` por el suyo.
 
 En el servidor, `MCP_PUBLIC_BASE_URL` (*System Configurator*) debe ser `https://<dominio>`.
 
+**Varios ERP a la vez**: el plugin apunta a uno; cada ERP adicional se agrega como servidor MCP con un
+nombre propio (las instrucciones del plugin valen para todos):
+
+- Claude Code: `claude mcp add --transport http --scope user erp-ejemplo https://ejemplo.com.ec/mcp/v1`
+- Gemini CLI: `gemini mcp add --transport http --scope user erp-ejemplo https://ejemplo.com.ec/mcp/v1`
+- Codex, OpenCode y demás: igual que abajo, con otro nombre.
+
+Cada ERP pide su propio inicio de sesión. Para aprobar las escrituras de cada uno, vea
+[Seguridad](#seguridad-aprobar-las-escrituras).
+
 ## Instalar
 
 El repositorio es privado: hace falta acceso a `SpeedyInternetDevs/dosportres-mcp-plugin` en GitHub.
@@ -82,6 +92,8 @@ rol, y pulse **Permitir acceso**. La IA nunca recibe la clave.
 
 - **Claude Code**: en `~/.claude/settings.json`,
   `"permissions": { "ask": ["mcp__plugin_dosportres_dosportres__create_record", "mcp__plugin_dosportres_dosportres__update_record"] }`.
+  Por cada ERP adicional agregue también `mcp__<nombre>__create_record` y `mcp__<nombre>__update_record`
+  (p. ej. `mcp__erp-ejemplo__create_record`).
 - **Antigravity y demás**: no las agregue a listas de autoaprobación ni elija "permitir siempre".
 
 ## Requisitos en el servidor
