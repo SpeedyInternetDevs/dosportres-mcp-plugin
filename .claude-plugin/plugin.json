@@ -1,11 +1,20 @@
 {
   "name": "dosportres",
   "description": "Conecta tu asistente de IA al ERP dosportres (iDempiere) con tu usuario: consulta datos y crea o corrige borradores según los permisos de tu rol.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": {
     "name": "Speedy Internet"
   },
   "homepage": "https://dosportres.com.ec",
   "repository": "https://github.com/SpeedyInternetDevs/dosportres_mcp",
+  "userConfig": {
+    "erp_host": {
+      "type": "string",
+      "title": "Dirección del ERP",
+      "description": "Dominio del iDempiere con el servidor MCP, sin https:// ni /mcp/v1 (p. ej. dosportres.com.ec o ejemplo.com.ec).",
+      "default": "dosportres.com.ec",
+      "required": true
+    }
+  },
   "keywords": ["erp", "idempiere", "dosportres", "mcp"]
 }

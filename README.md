@@ -1,7 +1,7 @@
 # Plugin dosportres para asistentes de IA
 
-Conecta Claude, Antigravity, Gemini, Codex, OpenCode, Kimi y cualquier cliente MCP al ERP dosportres
-(`https://dosportres.com.ec/mcp/v1`). Cada persona entra con **su** usuario de iDempiere: la IA ve y
+Conecta Claude, Antigravity, Gemini, Codex, OpenCode, Kimi y cualquier cliente MCP a un ERP iDempiere
+con el servidor MCP instalado (por defecto dosportres, `https://dosportres.com.ec/mcp/v1`). Cada persona entra con **su** usuario de iDempiere: la IA ve y
 hace solo lo que permite el rol que elige al conectar.
 
 Una sola carpeta sirve a todos los clientes:
@@ -14,6 +14,15 @@ Una sola carpeta sirve a todos los clientes:
 | `.kimi-plugin/plugin.json` | Kimi |
 | `skills/dosportres-erp/SKILL.md`, `AGENTS.md` | Instrucciones de uso (Claude, Antigravity, Kimi / Gemini) |
 
+## Dirección del ERP
+
+El plugin sirve para cualquier iDempiere con el servidor MCP: se indica el **dominio** (p. ej.
+`dosportres.com.ec`, `ejemplo.com` o `erp.ejemplo.com.ec`, sin `https://` ni `/mcp/v1`) y el cliente usa
+`https://<dominio>/mcp/v1`. Si no se indica, queda `dosportres.com.ec`. En los ejemplos de abajo,
+reemplace `<dominio>` por el suyo.
+
+En el servidor, `MCP_PUBLIC_BASE_URL` (*System Configurator*) debe ser `https://<dominio>`.
+
 ## Instalar
 
 El repositorio es privado: hace falta acceso a `SpeedyInternetDevs/dosportres-mcp-plugin` en GitHub.
@@ -21,13 +30,16 @@ El repositorio es privado: hace falta acceso a `SpeedyInternetDevs/dosportres-mc
 **Claude Code**
 ```bash
 claude plugin marketplace add SpeedyInternetDevs/dosportres-mcp-plugin
-claude plugin install dosportres@dosportres
+claude plugin install dosportres@dosportres --config erp_host=<dominio>
 ```
+Desde `/plugin` dentro de una sesión, la dirección se pide al instalar. Para cambiarla después:
+`/plugin configure dosportres@dosportres` y reiniciar Claude Code.
 
 **Claude web y Claude Desktop** (no usan plugins): *Ajustes → Connectors → Add custom connector* →
-`https://dosportres.com.ec/mcp/v1`.
+`https://<dominio>/mcp/v1`.
 
-**Antigravity** (instala desde una carpeta local)
+**Antigravity** (instala desde una carpeta local). Para otro ERP, antes de instalar cambie `serverUrl`
+en `mcp_config.json` a `https://<dominio>/mcp/v1`:
 ```bash
 git clone https://github.com/SpeedyInternetDevs/dosportres-mcp-plugin.git
 agy plugin install ./dosportres-mcp-plugin
@@ -36,29 +48,31 @@ agy plugin install ./dosportres-mcp-plugin
 **Gemini CLI**
 ```bash
 gemini extensions install https://github.com/SpeedyInternetDevs/dosportres-mcp-plugin.git
+gemini extensions config dosportres DOSPORTRES_HOST
 ```
 
 **Codex**
 ```bash
-codex mcp add dosportres --url https://dosportres.com.ec/mcp/v1
+codex mcp add dosportres --url https://<dominio>/mcp/v1
 ```
 
 **OpenCode**: en `~/.config/opencode/opencode.json`
 ```json
-{ "mcp": { "dosportres": { "type": "remote", "url": "https://dosportres.com.ec/mcp/v1" } } }
+{ "mcp": { "dosportres": { "type": "remote", "url": "https://<dominio>/mcp/v1" } } }
 ```
 y luego `opencode mcp auth dosportres`.
 
-**Kimi**: instalar esta carpeta como plugin. El formato de servidor remoto de Kimi no se ha verificado
-con el cliente; si no conecta, agregue el servidor HTTP `https://dosportres.com.ec/mcp/v1` en su
+**Kimi**: instalar esta carpeta como plugin (para otro ERP, cambie antes `url` en
+`.kimi-plugin/plugin.json`). El formato de servidor remoto de Kimi no se ha verificado
+con el cliente; si no conecta, agregue el servidor HTTP `https://<dominio>/mcp/v1` en su
 configuración de MCP.
 
-**Cualquier otro cliente MCP**: servidor HTTP (*streamable HTTP*) en `https://dosportres.com.ec/mcp/v1`,
+**Cualquier otro cliente MCP**: servidor HTTP (*streamable HTTP*) en `https://<dominio>/mcp/v1`,
 con OAuth 2.1 y registro dinámico.
 
 ## Primera conexión
 
-El cliente abre el navegador en dosportres: entre con su usuario y clave de iDempiere, elija empresa y
+El cliente abre el navegador en el ERP: entre con su usuario y clave de iDempiere, elija empresa y
 rol, y pulse **Permitir acceso**. La IA nunca recibe la clave.
 
 ## Seguridad: aprobar las escrituras
@@ -72,6 +86,6 @@ rol, y pulse **Permitir acceso**. La IA nunca recibe la clave.
 
 ## Requisitos en el servidor
 
-En dosportres (*System Configurator*), `MCP_REDIRECT_HOSTS` debe incluir el host de retorno de cada
+En cada ERP (*System Configurator*), `MCP_REDIRECT_HOSTS` debe incluir el host de retorno de cada
 cliente web: `claude.ai` (Claude web y Desktop) y `antigravity.google` (Antigravity). Los clientes que
 vuelven por `localhost` (Claude Code, Codex, Gemini, OpenCode) no necesitan entrada.
