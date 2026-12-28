@@ -2,7 +2,7 @@
   "mcpServers": {
     "dosportres": {
       "type": "http",
-      "url": "https://dosportres.com.ec/mcp/v1"
+      "url": "https://${user_config.erp_host}/mcp/v1"
     }
   }
 }
